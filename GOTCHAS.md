@@ -162,7 +162,8 @@ collected from client repos into those files.
 - Symptom: G | Nav W's phone icons use `ph-fill ph-phone`; the repo's `src/phosphor.css` (`pnpm phosphor`, default regular) has no `ph-fill` rules, so on staging those icons show nothing. The prototype loads regular and fill from a CDN, so it looked fine there.
 - Cause: the prototype and the bundle load different Phosphor weights.
 - Fix: either `pnpm phosphor regular fill` (adds the fill font to the bundle) or switch the nav to `ph ph-phone` (regular, as on Home). For the nav session to decide; check on staging after the next publish.
-- Status: open
+- Update 2026-11-25: still blank after launch (the client spotted the empty circle in the mega menu's phone button). Switched the two `i.icon-glyph` in G \| Nav W and the two in the 404 page's unlinked nav copy to `ph ph-phone` (custom `class` attribute), read back. No `ph-fill` left on the site.
+- Status: fixed 2026-11-25 (Webflow; needs a publish)
 - Found by: claude
 
 ### 2026-11-06 · More than ~50 actions in one MCP call hit 429 Too Many Requests
@@ -504,6 +505,7 @@ collected from client repos into those files.
 - Symptom: after the Home hero image got a combo class and two sibling images through the API, the next publish changed its `sizes` from `(max-width: 2880px) 100vw, 2880px` to `(max-width: 479px) 100vw, 239px`, so a 1440 screen loaded `hero-p-500.webp` for a full-width hero (`naturalWidth` 239 in Playwright). The test before the publish had injected the old tag, so it couldn't show this.
 - Cause: Webflow recomputes an Image's `sizes` itself (probably when a Designer tab renders the page); the value was wrong for an image filling an absolute S Bg. Not the stacking: it stayed after the image went back to normal flow. `set_attributes` refuses `sizes` on an Image ("internal error"). A fresh Image from `data_element_builder` published with no `srcset` at all (the full file at every width), and API-uploaded assets have no `-p-###` variants for Webflow to use.
 - Fix: the first slide is a DOM `img` (`data_element_builder` type DOM, `dom_tag: img`) with `src`, `srcset` (the asset's existing `-p-500 … -p-2600` variants plus the original), `sizes="100vw"`, `alt`, `loading`, `fetchpriority` as attributes; Webflow doesn't rewrite a DOM element's attributes. The cost: the photo is changed by editing attributes, not with the image picker. After any publish that touched a full-width image, read its published `sizes` and check `currentSrc` at 1440. A stale CDN copy of the page can answer for a minute after a publish: compare the "Last Published" comment in the HTML before judging.
+- Update 2026-11-25: it happened again on the Auctions and Thank You heroes (API-set assets, published `sizes="233px"`, so a 500px file on desktop), while Privacy Policy and Get a Quote, set the same way, got sane values. Both replaced with DOM `img` (`S Bg Media`, `srcset` from the published variants, `sizes="100vw"`). After any hero image change, curl the page and check `sizes`.
 - Status: fixed (published and checked on staging 2026-11-11: 1600 / 1080 / 800 variants at 1440 / 991 / 767+375)
 - Found by: claude
 
@@ -543,3 +545,12 @@ collected from client repos into those files.
 - Fix: removed from the head code and `loader.html` on 2026-11-24 (the person's call). Decided the same day: no consent banner (as live has run); nothing gates the GTM tags on consent.
 - Status: fixed 1660650 (no banner, by decision)
 - Found by: claude
+
+### 2026-11-25 · Per-item image crop on a CMS template: `style` is a reserved attribute, use the template head code
+- Area: mcp
+- Scope: template-candidate
+- Symptom: on phones the service area heroes show a ~12% wide strip of each photo, which sliced faces at the edge (Toronto, Markham, Oakville); one `object-position` on the shared class can't suit every city. `set_attributes` with `style` failed: "\"style\" is a reserved attribute name".
+- Cause: Webflow reserves `style` on elements, and classes can't be bound to CMS fields.
+- Fix: a PlainText field (Service Areas › Hero phone crop, a number) and a rule in the template's head code: `<style>@media (max-width:479px){#top .s-bg-media{object-position:{{wf {&quot;path&quot;:&quot;hero-phone-crop&quot;,&quot;type&quot;:&quot;PlainText&quot;\} }}% 50%}}</style>`. An empty field gives `% 50%`, an invalid value the browser ignores, so the class's centre applies. Static pages use combos (S Bg Media › Is Phone Crop 55 / 60, `tiny` breakpoint only). Values chosen by sweeping 35–65% on the live pages at 390px with Playwright.
+- Status: done in Webflow 2026-11-25 (needs a publish; check the rendered `<style>` on one city)
+- Found by: human + claude
