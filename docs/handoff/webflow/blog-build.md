@@ -306,6 +306,35 @@ in its row (0px short), and "Read article" sits at the body's bottom padding
 on every card (within 1px, rounding). Columns 3 / 2 / 1 / 1. /case-studies
 has one published item, so row equality there is untested until more go live.
 
+## Author box, "Last updated" and schema (2026-12-30, person's request)
+
+Live: the person published the site at 19:29 GMT. All on the Blog Posts
+Template, so every article gets it.
+
+- **Author box** (static, not CMS): Article Layout now holds Article Main
+  (Rich Text, then the box) and Article Aside. Aside must stay a direct child
+  of Article Layout or its sticky breaks. The box reuses Values Panel, Values
+  Content, Chip, Stat Card Text, D4 and Text Secondary. New classes: Article
+  Main, Author Head, Author Avatar, and Is Author combos on Values Content and
+  Stat Card Text. The person's own edits before publishing are the ones to
+  keep: tag Chip › Is Small › Is Highlight, desktop box padding 1.5em.
+- **Hero date**: Article Date = static "Last updated" + the existing bound
+  date, which shows the system Updated On date (not Published Date, as the
+  template section above says). Any edit to a post changes it.
+- **Schema** (template head code, copy in
+  `docs/seo/schema/blog-posts.template.jsonld`): added `dateModified` and a
+  Person author (`#marlon-mcpherson`). The system field works as a head-code
+  token: path `updated-on`, type `Date`. In Webflow the quotes inside
+  `{{wf …}}` tokens are `&quot;`; the repo copy has plain quotes.
+- Assets: `6b35594a28aab871a52b7b86` (680px, schema only) and
+  `6b355ad741a8cd20af47e9ea` (260px avatar in the box).
+- Checked live by the main session: all 249 articles have the box, the label
+  and valid JSON-LD, and `dateModified` matches the visible date; box looked at
+  1440 and 375, not at 991.
+- Changing the bio, title or photo: edit the box on the template, and the
+  Person in the head code plus the repo copy.
+- Keep reading cards still show each post's Published Date.
+
 ## What is left
 
 1. **Items published 2026-11-09 (person's OK):** 5 categories and 249 posts
