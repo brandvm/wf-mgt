@@ -330,7 +330,8 @@ Template, so every article gets it.
   `6b355ad741a8cd20af47e9ea` (260px avatar in the box).
 - Checked live by the main session: all 249 articles have the box, the label
   and valid JSON-LD, and `dateModified` matches the visible date; box looked at
-  1440 and 375, not at 991.
+  1440, 991 and 375 (as wide as the article text, sidebar still sticks on
+  desktop).
 - Changing the bio, title or photo: edit the box on the template, and the
   Person in the head code plus the repo copy.
 - Keep reading cards still show each post's Published Date.
